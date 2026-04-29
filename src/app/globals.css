@@ -1,3 +1,5 @@
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -16,18 +18,201 @@
   }
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
-}
-
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+}
+
+@layer base {
+  .theme {
+    --font-heading: var(--font-sans);
+    --font-sans: var(--font-sans);
+  }
+  :root {
+    --background: oklch(1 0 0);
+    --foreground: oklch(0.145 0 0);
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.145 0 0);
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.145 0 0);
+    --primary: oklch(0.205 0 0);
+    --primary-foreground: oklch(0.985 0 0);
+    --secondary: oklch(0.97 0 0);
+    --secondary-foreground: oklch(0.205 0 0);
+    --muted: oklch(0.97 0 0);
+    --muted-foreground: oklch(0.556 0 0);
+    --accent: oklch(0.97 0 0);
+    --accent-foreground: oklch(0.205 0 0);
+    --destructive: oklch(0.577 0.245 27.325);
+    --border: oklch(0.922 0 0);
+    --input: oklch(0.922 0 0);
+    --ring: oklch(0.708 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --radius: 0.625rem;
+    --sidebar: oklch(0.985 0 0);
+    --sidebar-foreground: oklch(0.145 0 0);
+    --sidebar-primary: oklch(0.205 0 0);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.97 0 0);
+    --sidebar-accent-foreground: oklch(0.205 0 0);
+    --sidebar-border: oklch(0.922 0 0);
+    --sidebar-ring: oklch(0.708 0 0);
+  }
+  .dark {
+    --background: oklch(0.145 0 0);
+    --foreground: oklch(0.985 0 0);
+    --card: oklch(0.205 0 0);
+    --card-foreground: oklch(0.985 0 0);
+    --popover: oklch(0.205 0 0);
+    --popover-foreground: oklch(0.985 0 0);
+    --primary: oklch(0.922 0 0);
+    --primary-foreground: oklch(0.205 0 0);
+    --secondary: oklch(0.269 0 0);
+    --secondary-foreground: oklch(0.985 0 0);
+    --muted: oklch(0.269 0 0);
+    --muted-foreground: oklch(0.708 0 0);
+    --accent: oklch(0.269 0 0);
+    --accent-foreground: oklch(0.985 0 0);
+    --destructive: oklch(0.704 0.191 22.216);
+    --border: oklch(1 0 0 / 10%);
+    --input: oklch(1 0 0 / 15%);
+    --ring: oklch(0.556 0 0);
+    --chart-1: oklch(0.87 0 0);
+    --chart-2: oklch(0.556 0 0);
+    --chart-3: oklch(0.439 0 0);
+    --chart-4: oklch(0.371 0 0);
+    --chart-5: oklch(0.269 0 0);
+    --sidebar: oklch(0.205 0 0);
+    --sidebar-foreground: oklch(0.985 0 0);
+    --sidebar-primary: oklch(0.488 0.243 264.376);
+    --sidebar-primary-foreground: oklch(0.985 0 0);
+    --sidebar-accent: oklch(0.269 0 0);
+    --sidebar-accent-foreground: oklch(0.985 0 0);
+    --sidebar-border: oklch(1 0 0 / 10%);
+    --sidebar-ring: oklch(0.556 0 0);
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-text;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ────────────── EventRSVP Landing Animations ────────────── */
+
+/* Scroll reveal — sections fade + slide in on enter */
+.reveal {
+  opacity: 0;
+  transform: translateY(var(--reveal-y, 28px));
+  transition: opacity 800ms cubic-bezier(.22,.61,.36,1), transform 800ms cubic-bezier(.22,.61,.36,1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Stagger child elements when parent has .reveal-stagger */
+.reveal-stagger.is-visible > * {
+  animation: reveal-rise 800ms cubic-bezier(.22,.61,.36,1) backwards;
+}
+.reveal-stagger.is-visible > *:nth-child(1) { animation-delay: 0ms; }
+.reveal-stagger.is-visible > *:nth-child(2) { animation-delay: 90ms; }
+.reveal-stagger.is-visible > *:nth-child(3) { animation-delay: 180ms; }
+.reveal-stagger.is-visible > *:nth-child(4) { animation-delay: 270ms; }
+.reveal-stagger.is-visible > *:nth-child(5) { animation-delay: 360ms; }
+.reveal-stagger.is-visible > *:nth-child(6) { animation-delay: 450ms; }
+.reveal-stagger.is-visible > *:nth-child(7) { animation-delay: 540ms; }
+
+/* Special variant: scale + fade for the hero mockup */
+.reveal-scale {
+  opacity: 0;
+  transform: translateY(20px) scale(.97);
+  transition: opacity 900ms cubic-bezier(.22,.61,.36,1), transform 900ms cubic-bezier(.22,.61,.36,1);
+  transition-delay: var(--reveal-delay, 200ms);
+}
+.reveal-scale.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+@keyframes reveal-rise {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* On-page-load entrance for the hero (no scroll needed) */
+.hero-entrance > * {
+  animation: reveal-rise 900ms cubic-bezier(.22,.61,.36,1) backwards;
+}
+.hero-entrance > *:nth-child(1) { animation-delay: 80ms; }
+.hero-entrance > *:nth-child(2) { animation-delay: 180ms; }
+.hero-entrance > *:nth-child(3) { animation-delay: 280ms; }
+.hero-entrance > *:nth-child(4) { animation-delay: 380ms; }
+.hero-entrance > *:nth-child(5) { animation-delay: 480ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal, .reveal-scale, .reveal-stagger.is-visible > *, .hero-entrance > * {
+    opacity: 1 !important; transform: none !important; animation: none !important; transition: none !important;
+  }
+}
+/* Organiser detail panel — fade/slide on tab change */
+.org-detail {
+  animation: org-detail-in 500ms cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes org-detail-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.org-detail-image {
+  animation: detail-image-in 600ms cubic-bezier(.22,.61,.36,1) both;
+  animation-delay: 60ms;
+}
+@keyframes detail-image-in {
+  from { opacity: 0; transform: translateX(40px) scale(.96); }
+  to   { opacity: 1; transform: translateX(0) scale(1); }
+}
+.org-detail-text {
+  animation: detail-text-in 600ms cubic-bezier(.22,.61,.36,1) both;
+}
+.org-detail-text:first-of-type { animation-delay: 180ms; }
+.org-detail-text:nth-of-type(2) { animation-delay: 260ms; }
+@keyframes detail-text-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+/* Active marker on the side rail */
+.org-tab { position: relative; }
+.org-tab .org-tab-indicator {
+  position: absolute; left: -3px; top: 0; bottom: 0; width: 3px;
+  background: rgb(79,70,229);
+  transform-origin: top;
+  animation: tab-grow 360ms cubic-bezier(.22,.61,.36,1) both;
+}
+@keyframes tab-grow {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+/* Live scan line in the QR scanner illustration */
+.scan-line {
+  animation: scan 1.6s ease-in-out infinite alternate;
+}
+@keyframes scan {
+  from { top: 18%; opacity: .5; }
+  to   { top: 78%; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .org-detail, .org-detail-image, .org-detail-text, .org-tab .org-tab-indicator, .scan-line {
+    animation: none !important;
   }
 }

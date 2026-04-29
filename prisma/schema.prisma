@@ -1,0 +1,121 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// ─────────────────────────────────────────────────────
+// 1. Organiser (authenticated user)
+// ─────────────────────────────────────────────────────
+model Organiser {
+  id            String     @id @default(cuid())
+  email         String     @unique
+  passwordHash  String
+  fullName      String
+  failedLogins  Int        @default(0)              // for lockout per FR-O-1.2
+  lockedUntil   DateTime?                           // null = not locked
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  events        Event[]
+}
+
+// ─────────────────────────────────────────────────────
+// 2. Event
+// ─────────────────────────────────────────────────────
+model Event {
+  id            String      @id @default(cuid())
+  organiserId   String
+  slug          String      @unique                  // public URL identifier — see 02-tech-plan §6.2
+  title         String      @db.VarChar(120)
+  description   String      @db.Text                 // markdown, max 5000 chars enforced in app
+  startAt       DateTime                             // UTC
+  endAt         DateTime                             // UTC
+  timezone      String      @db.VarChar(64)          // IANA, e.g. "Asia/Kolkata"
+  venueName     String      @db.VarChar(200)
+  venueAddress  String      @db.VarChar(500)
+  capacity      Int         @default(0)              // 0 = unlimited
+  coverImageUrl String?     @db.VarChar(2048)
+  status        EventStatus @default(LIVE)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  organiser     Organiser   @relation(fields: [organiserId], references: [id], onDelete: Cascade)
+  rsvps         Rsvp[]
+
+  @@index([organiserId, startAt])
+  @@index([status])
+}
+
+enum EventStatus {
+  LIVE
+  CANCELLED
+}
+
+// ─────────────────────────────────────────────────────
+// 3. RSVP (attendee — no auth account)
+// ─────────────────────────────────────────────────────
+model Rsvp {
+  id            String     @id @default(cuid())
+  token         String     @unique @db.VarChar(21)   // 21-char nanoid; see 02-tech-plan §6.1
+  eventId       String
+  fullName      String     @db.VarChar(100)
+  email         String     @db.VarChar(254)          // RFC 5321 maximum
+  status        RsvpStatus @default(CONFIRMED)
+  checkedInAt   DateTime?
+  cancelledAt   DateTime?
+  promotedAt    DateTime?                            // null unless they came off waitlist
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  event         Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, email])
+  @@index([eventId, status, createdAt])              // for list + waitlist promotion ordering
+  @@index([email])
+}
+
+enum RsvpStatus {
+  CONFIRMED
+  WAITLISTED
+  CANCELLED
+  CHECKED_IN
+}
+
+// ─────────────────────────────────────────────────────
+// 4. EmailLog (delivery audit trail)
+// ─────────────────────────────────────────────────────
+model EmailLog {
+  id          String       @id @default(cuid())
+  rsvpId      String?
+  eventId     String?
+  toEmail     String       @db.VarChar(254)
+  template    EmailTemplate
+  status      EmailStatus  @default(SENT)
+  providerId  String?      @db.VarChar(100)          // SendGrid X-Message-Id
+  error       String?      @db.Text
+  createdAt   DateTime     @default(now())
+
+  @@index([rsvpId])
+  @@index([eventId])
+  @@index([toEmail])
+  @@index([createdAt])
+}
+
+enum EmailTemplate {
+  rsvp_confirmed
+  rsvp_waitlisted
+  rsvp_promoted
+  event_cancelled
+  event_updated
+  event_reminder_24h
+}
+
+enum EmailStatus {
+  SENT
+  FAILED
+}
